@@ -42,6 +42,20 @@ def init_admin():
 init_admin()
 # ------------------------
 
+import zipfile
+import os
+
+# --- EXTRACT DATA LAKE ZIP ---
+DATA_LAKE_ZIP = "data_lake.zip"
+DATA_LAKE_DIR = "data_lake"
+
+if os.path.exists(DATA_LAKE_ZIP) and not os.path.exists(DATA_LAKE_DIR):
+    print("Extracting Data Lake...")
+    with zipfile.ZipFile(DATA_LAKE_ZIP, 'r') as zip_ref:
+        zip_ref.extractall(".")
+    print("Extraction complete.")
+# -----------------------------
+
 app = FastAPI(
     title=settings.PROJECT_NAME,
     version="2.0.0"
