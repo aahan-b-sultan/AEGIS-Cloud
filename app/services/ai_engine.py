@@ -34,29 +34,22 @@ class AIEngine:
         else:
             print("⚠️ [AI ENGINE] Model files not found.")
 
-    @tf.function(input_signature=[tf.TensorSpec(shape=(None, None), dtype=tf.float32)])
-    def _tf_predict(self, matrix_norm):
-        # 1. Add channel dimension
-        tensor = tf.expand_dims(matrix_norm, axis=-1)
-        # 2. Resize to 224x224
-        tensor = tf.image.resize(tensor, (224, 224))
-        # 3. Convert Grayscale to RGB
-        tensor_rgb = tf.image.grayscale_to_rgb(tensor)
-        # 4. Add Batch Dimension
-        input_tensor = tf.expand_dims(tensor_rgb, axis=0)
-        # 5. Inference
-        return self.model(input_tensor, training=False)
-
     def predict(self, matrix_norm):
         if self.model is None:
             return {"label": "SYSTEM_OFFLINE", "confidence": 0.0, "is_threat": False}
 
         try:
-            # Convert to tensor explicitly to avoid retracing on numpy arrays
-            tensor_input = tf.convert_to_tensor(matrix_norm, dtype=tf.float32)
-            
-            # Execute compiled graph
-            preds = self._tf_predict(tensor_input).numpy()
+            # 1. Add channel dimension
+            tensor = tf.expand_dims(matrix_norm, axis=-1)
+            # 2. Resize to 224x224
+            tensor = tf.image.resize(tensor, (224, 224))
+            # 3. Convert Grayscale to RGB
+            tensor_rgb = tf.image.grayscale_to_rgb(tensor)
+            # 4. Add Batch Dimension
+            input_tensor = tf.expand_dims(tensor_rgb, axis=0)
+
+            # Execute compiled graph safely using .predict() to avoid eager memory leaks
+            preds = self.model.predict(input_tensor, verbose=0)
             
             # --- SMOOTHING LOGIC ---
             # Add current probabilities to buffer
