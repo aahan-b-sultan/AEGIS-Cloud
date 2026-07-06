@@ -48,8 +48,9 @@ class AIEngine:
             # 4. Add Batch Dimension
             input_tensor = tf.expand_dims(tensor_rgb, axis=0)
 
-            # Execute compiled graph safely using .predict() to avoid eager memory leaks
-            preds = self.model.predict(input_tensor, verbose=0)
+            # Execute using model call directly for single inference (skips batch overhead)
+            preds_tensor = self.model(input_tensor, training=False)
+            preds = preds_tensor.numpy()
             
             # --- SMOOTHING LOGIC ---
             # Add current probabilities to buffer
