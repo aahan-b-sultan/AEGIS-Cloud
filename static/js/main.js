@@ -14,7 +14,8 @@ const layout = {
 Plotly.newPlot('radar-heatmap', [{
     z: [[0,0],[0,0]], 
     type: 'heatmap',
-    colorscale: 'Viridis' 
+    colorscale: 'Viridis',
+    showscale: false
 }], layout, {displayModeBar: false});
 
 
@@ -96,9 +97,24 @@ async function fetchFrame() {
         Plotly.react('radar-heatmap', [{
             z: data.heatmap_data, 
             type: 'heatmap',
-            colorscale: 'Inferno',
+            colorscale: [
+                [0, '#000004'],
+                [0.5, '#781c6d'],
+                [1, '#fcffa4']
+            ],
             zmin: 0,
-            zmax: 1
+            zmax: 1,
+            showscale: true,
+            colorbar: {
+                title: 'Signal',
+                titlefont: { color: '#94a3b8', size: 10 },
+                tickfont: { color: '#94a3b8', size: 10 },
+                tickvals: [0, 0.5, 1],
+                ticktext: ['Noise', 'Medium', 'Target'],
+                thickness: 12,
+                outlinewidth: 0
+            },
+            hovertemplate: '<b>Time:</b> %{x}<br><b>Speed:</b> %{y}<br><b>Intensity:</b> %{z:.2f}<extra></extra>'
         }], layout);
 
         updateDashboard(data);

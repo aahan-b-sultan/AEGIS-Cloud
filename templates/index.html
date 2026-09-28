@@ -117,10 +117,11 @@
             <div class="absolute top-4 left-4 z-10 bg-black/60 p-2 rounded border border-slate-700 backdrop-blur">
                 <div class="text-xs text-[#45E3FF] tracking-widest">MICRO-DOPPLER SIGNATURE</div>
             </div>
+
             <!-- Plotly Chart -->
             <div id="radar-heatmap" class="w-full h-full"></div>
             <!-- Overlay Grid -->
-            <div class="absolute inset-0 pointer-events-none radar-grid"></div>
+            <div class="absolute inset-0 pointer-events-none radar-grid z-10"></div>
         </section>
 
         <!-- RIGHT: ANALYSIS -->
@@ -167,6 +168,17 @@
                 </div>
                 
             </div>
+            
+            <!-- Intensity Legend (Moved from Center) -->
+            <div class="mt-4 shrink-0 bg-[#05080f]/50 p-4 rounded-lg border border-slate-700 flex flex-col gap-2 w-full">
+                <div class="text-[10px] text-slate-400 tracking-widest text-center border-b border-slate-700 pb-2 mb-1">SIGNAL INTENSITY</div>
+                <div class="w-full h-2 rounded bg-gradient-to-r from-[#000004] via-[#781c6d] to-[#fcffa4]"></div>
+                <div class="flex justify-between text-[9px] text-slate-500 font-mono mt-0.5">
+                    <span>WEAK (NOISE)</span>
+                    <span>STRONG (OBJECT)</span>
+                </div>
+            </div>
+
         </aside>
 
     </main>
