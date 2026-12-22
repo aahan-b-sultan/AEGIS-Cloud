@@ -87,7 +87,6 @@ if settings.cors_origins:
 async def security_headers(request: Request, call_next):
     response = await call_next(request)
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
-    response.headers.setdefault("X-Frame-Options", "DENY")
     response.headers.setdefault("Referrer-Policy", "same-origin")
     response.headers.setdefault(
         "Permissions-Policy", "geolocation=(), microphone=(), camera=()"
@@ -100,7 +99,9 @@ async def security_headers(request: Request, call_next):
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com "
         "https://cdn.jsdelivr.net; "
         "font-src 'self' https://fonts.gstatic.com data:; "
-        "img-src 'self' data: blob:; connect-src 'self'",
+        "img-src 'self' data: blob:; connect-src 'self'; "
+        "frame-ancestors 'self' https://huggingface.co https://*.huggingface.co "
+        "https://hf.co https://*.hf.space",
     )
     if settings.is_production:
         response.headers.setdefault(

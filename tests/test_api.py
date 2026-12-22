@@ -22,6 +22,11 @@ def test_health_is_public(client):
     assert body["model_version"] == "aegis-rd-v2-3f"
     assert body["dataset_recordings"] == 110
     assert body["dataset_frames"] == 19_854
+    assert response.headers.get("x-frame-options") is None
+    assert (
+        "frame-ancestors 'self' https://huggingface.co"
+        in response.headers["content-security-policy"]
+    )
 
 
 def test_login_returns_token_and_me(client, auth_headers):
