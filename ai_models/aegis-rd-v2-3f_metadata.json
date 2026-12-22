@@ -1,0 +1,244 @@
+{
+  "model_version": "aegis-rd-v2-3f",
+  "architecture": "RadarCNN",
+  "framework": "pytorch",
+  "input": {
+    "channels": 6,
+    "height": 11,
+    "width": 61,
+    "sequence_length": 3,
+    "layout": "2T x 11 x 61 (per-frame min-max + absolute dBm)"
+  },
+  "classes": [
+    "car",
+    "truck",
+    "cyclist",
+    "human",
+    "drone",
+    "bird"
+  ],
+  "normalization": {
+    "abs_min": -145.0,
+    "abs_max": -55.0,
+    "local": "per-frame min-max",
+    "absolute": "linear dBm scaling"
+  },
+  "temperature": 0.5,
+  "uncertainty": {
+    "max_prob_threshold": 0.6254368424415588,
+    "method": "validation 5th percentile (95% target coverage)"
+  },
+  "training": {
+    "epochs_run": 22,
+    "best_epoch": 12,
+    "batch_size": 256,
+    "learning_rate": 0.0003,
+    "weight_decay": 0.0001,
+    "width": 32,
+    "dropout": 0.25,
+    "seed": 42,
+    "device": "cuda",
+    "duration_seconds": 469.8,
+    "parameters": 289094,
+    "trainable_parameters": 289094,
+    "class_weights": [
+      0.5726576447486877,
+      1.8446478843688965,
+      11.796748161315918,
+      0.5217547416687012,
+      0.5914241671562195,
+      20.0
+    ],
+    "max_class_weight": 20.0
+  },
+  "metrics": {
+    "accuracy": 0.9493361285814116,
+    "macro_f1": 0.9130527827145055,
+    "weighted_f1": 0.9493909134820521,
+    "per_class": {
+      "car": {
+        "precision": 0.9851351351351352,
+        "recall": 0.9067164179104478,
+        "f1": 0.944300518134715,
+        "support": 804
+      },
+      "truck": {
+        "precision": 0.8767123287671232,
+        "recall": 0.9785932721712538,
+        "f1": 0.9248554913294798,
+        "support": 327
+      },
+      "cyclist": {
+        "precision": 0.9490445859872612,
+        "recall": 0.7680412371134021,
+        "f1": 0.8490028490028491,
+        "support": 194
+      },
+      "human": {
+        "precision": 0.9981515711645101,
+        "recall": 0.994475138121547,
+        "f1": 0.996309963099631,
+        "support": 1086
+      },
+      "drone": {
+        "precision": 0.8568421052631578,
+        "recall": 0.9713603818615751,
+        "f1": 0.9105145413870246,
+        "support": 419
+      },
+      "bird": {
+        "precision": 0.7441860465116279,
+        "recall": 1.0,
+        "f1": 0.8533333333333334,
+        "support": 32
+      }
+    },
+    "confusion_matrix": [
+      [
+        729,
+        0,
+        2,
+        2,
+        66,
+        5
+      ],
+      [
+        0,
+        320,
+        6,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        45,
+        149,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        1080,
+        2,
+        4
+      ],
+      [
+        11,
+        0,
+        0,
+        0,
+        407,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        32
+      ]
+    ],
+    "temperature": 0.5,
+    "uncertainty_threshold": 0.6254368424415588,
+    "coverage": 0.9451432564640112,
+    "accepted_accuracy": 0.9682070240295748,
+    "mean_confidence": 0.8771610856056213,
+    "mean_entropy": 0.4083258807659149,
+    "loss": 0.4785498079930378,
+    "best_epoch": 12,
+    "best_val_f1": 0.8516671262826815,
+    "test_samples": 2862
+  },
+  "split": {
+    "path": "C:\\Major Project 5th sem\\AEGIS-Cloud-Deploy-v2\\artifacts\\splits\\recording_split.json",
+    "recording_counts": {
+      "train": 79,
+      "val": 15,
+      "test": 16
+    },
+    "class_counts": {
+      "train": {
+        "car": 20,
+        "truck": 14,
+        "cyclist": 2,
+        "human": 24,
+        "drone": 15,
+        "bird": 4
+      },
+      "val": {
+        "car": 3,
+        "truck": 2,
+        "cyclist": 2,
+        "human": 4,
+        "drone": 3,
+        "bird": 1
+      },
+      "test": {
+        "car": 4,
+        "truck": 2,
+        "cyclist": 2,
+        "human": 4,
+        "drone": 3,
+        "bird": 1
+      }
+    },
+    "split_unit": "session_group",
+    "seed": 42
+  },
+  "trained_at": "2026-12-14T10:00:48.971787+00:00",
+  "onnx": {
+    "path": "C:\\Major Project 5th sem\\AEGIS-Cloud-Deploy-v2\\ai_models\\aegis-rd-v2-3f.onnx",
+    "size_bytes": 1159735,
+    "opset": 17,
+    "max_abs_parity_error": 3.4332275390625e-05,
+    "benchmarks": {
+      "cpu_b1": {
+        "providers": [
+          "CPUExecutionProvider"
+        ],
+        "batch_size": 1,
+        "median_ms": 0.381,
+        "p95_ms": 0.504,
+        "throughput_per_s": 2623.6,
+        "runs": 200
+      },
+      "cpu_b32": {
+        "providers": [
+          "CPUExecutionProvider"
+        ],
+        "batch_size": 32,
+        "median_ms": 9.328,
+        "p95_ms": 27.275,
+        "throughput_per_s": 3430.6,
+        "runs": 200
+      },
+      "cuda_b1": {
+        "providers": [
+          "CUDAExecutionProvider",
+          "CPUExecutionProvider"
+        ],
+        "batch_size": 1,
+        "median_ms": 1.117,
+        "p95_ms": 2.152,
+        "throughput_per_s": 895.0,
+        "runs": 200
+      },
+      "cuda_b32": {
+        "providers": [
+          "CUDAExecutionProvider",
+          "CPUExecutionProvider"
+        ],
+        "batch_size": 32,
+        "median_ms": 1.016,
+        "p95_ms": 1.51,
+        "throughput_per_s": 31485.2,
+        "runs": 200
+      }
+    }
+  }
+}

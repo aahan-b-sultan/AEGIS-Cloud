@@ -1,0 +1,7 @@
+# Offline training and ONNX export only. Not installed in the runtime image.
+-r requirements.txt
+torch==2.6.0
+scikit-learn==1.7.1
+matplotlib==3.10.3
+onnx==1.19.1
+onnxruntime==1.23.1

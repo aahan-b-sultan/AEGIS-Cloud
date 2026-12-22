@@ -1,89 +1,161 @@
+"""FastAPI application entry point."""
+
+from __future__ import annotations
+
+import logging
+import time
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from fastapi.responses import HTMLResponse
-from app.core.config import settings
-from app.models.user import User
-from app.api.endpoints import radar, auth
-from app.models.scan import ScanLog
 
-# --- DATABASE IMPORTS ---
-from app.db.session import engine, SessionLocal
-from app.models.scan import Base
-from app.core.security import get_password_hash
+from app.api.endpoints import auth, health, radar
+from app.core.config import get_settings
+from app.db.bootstrap import bootstrap
+from app.services.catalog import catalog_summary
+from app.services.inference import get_engine
 
-# CREATE TABLES ON STARTUP
-Base.metadata.create_all(bind=engine)
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s | %(levelname)-7s | %(name)s | %(message)s",
+)
+logger = logging.getLogger("aegis")
+settings = get_settings()
 
-# --- AUTO-ADMIN CREATION ---
-def init_admin():
-    db = SessionLocal()
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    settings.ensure_directories()
+    bootstrap()
+    app.state.started_at = time.time()
     try:
-        # Check if admin already exists
-        admin = db.query(User).filter(User.username == "admin").first()
-        if not admin:
-            print("👤 Creating Default Admin User...")
-            new_admin = User(
-                username="admin",
-                hashed_password=get_password_hash("admin123"), # Default password
-                is_superuser=True
-            )
-            db.add(new_admin)
-            db.commit()
-            print("✅ Default Admin created (Username: admin | Password: admin123)")
-        else:
-            print("✅ Admin user already exists.")
-    except Exception as e:
-        print(f"❌ Error creating admin: {e}")
-    finally:
-        db.close()
+        summary = catalog_summary()
+        app.state.dataset_summary = summary
+        logger.info(
+            "Dataset ready: %s recordings, %s frames",
+            summary["recordings"],
+            summary["frames"],
+        )
+    except Exception:
+        logger.exception("Dataset catalog failed")
+        app.state.dataset_summary = {"recordings": 0, "frames": 0}
 
-# Run the function immediately after tables are created
-init_admin()
-# ------------------------
+    try:
+        engine = get_engine()
+        app.state.engine_info = engine.info()
+        logger.info(
+            "Classifier ready: %s on %s",
+            app.state.engine_info.get("model_version"),
+            app.state.engine_info.get("provider"),
+        )
+    except Exception as exc:
+        logger.exception("Classifier unavailable at startup")
+        app.state.engine_info = {
+            "loaded": False,
+            "model_version": None,
+            "provider": None,
+            "metadata": {},
+            "error": str(exc),
+        }
+    yield
 
-import zipfile
-import os
-
-# --- EXTRACT DATA LAKE ZIP ---
-DATA_LAKE_ZIP = "data_lake.zip"
-DATA_LAKE_DIR = "data_lake"
-
-if os.path.exists(DATA_LAKE_ZIP) and not os.path.exists(DATA_LAKE_DIR):
-    print("Extracting Data Lake...")
-    with zipfile.ZipFile(DATA_LAKE_ZIP, 'r') as zip_ref:
-        zip_ref.extractall(".")
-    print("Extraction complete.")
-# -----------------------------
 
 app = FastAPI(
-    title=settings.PROJECT_NAME,
-    version="2.0.0"
+    title=settings.project_name,
+    version="2.0.0",
+    description=(
+        "Range-Doppler digital-twin simulation and classification API for the "
+        "AEGIS final-year engineering project."
+    ),
+    lifespan=lifespan,
 )
 
-app.mount("/static", StaticFiles(directory="static"), name="static")
-templates = Jinja2Templates(directory="templates")
-app.include_router(radar.router, prefix="/api/v1/radar", tags=["Radar Control"])
-app.include_router(auth.router, prefix="/api/v1/auth", tags=["Authentication"])
-app.include_router(radar.router, prefix="/api/v1/radar", tags=["Radar Control"])
+if settings.cors_origins:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origins,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
 
 
-# 1. NEW ROOT ROUTE (Landing Page)
-# 1. NEW ROOT ROUTE (Landing Page)
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "same-origin")
+    response.headers.setdefault(
+        "Permissions-Policy", "geolocation=(), microphone=(), camera=()"
+    )
+    response.headers.setdefault(
+        "Content-Security-Policy",
+        "default-src 'self'; "
+        "script-src 'self' 'unsafe-inline' 'unsafe-eval' "
+        "https://cdn.plot.ly https://cdn.tailwindcss.com https://cdn.jsdelivr.net; "
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com "
+        "https://cdn.jsdelivr.net; "
+        "font-src 'self' https://fonts.gstatic.com data:; "
+        "img-src 'self' data: blob:; connect-src 'self'",
+    )
+    if settings.is_production:
+        response.headers.setdefault(
+            "Strict-Transport-Security", "max-age=31536000; includeSubDomains"
+        )
+    return response
+
+
+app.mount(
+    "/static",
+    StaticFiles(directory=settings.base_dir / "static"),
+    name="static",
+)
+templates = Jinja2Templates(directory=settings.base_dir / "templates")
+
+app.include_router(auth.router, prefix=f"{settings.api_v1_str}/auth")
+app.include_router(radar.router, prefix=f"{settings.api_v1_str}/radar")
+app.include_router(health.router, prefix=settings.api_v1_str)
+
+
 @app.get("/", response_class=HTMLResponse)
-async def landing_page(request: Request):
-    return templates.TemplateResponse(request=request, name="welcome.html")
+def welcome(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="welcome.html",
+        context={"request": request},
+    )
 
-# 2. LOGIN ROUTE (Already exists, ensure it's there)
+
 @app.get("/login", response_class=HTMLResponse)
-async def login_page(request: Request):
-    return templates.TemplateResponse(request=request, name="login.html")
+def login_page(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="login.html",
+        context={
+            "request": request,
+            "show_demo_credentials": settings.show_demo_credentials
+            and not settings.is_production,
+            "demo_username": settings.admin_username,
+            "demo_password": settings.resolved_admin_password
+            if not settings.is_production
+            else "",
+        },
+    )
 
-# 3. CHANGED DASHBOARD ROUTE (Now at /dashboard)
+
 @app.get("/dashboard", response_class=HTMLResponse)
-async def dashboard_page(request: Request):
-    return templates.TemplateResponse(request=request, name="index.html")
+def dashboard(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="index.html",
+        context={"request": request},
+    )
 
-if __name__ == "__main__":
-    import uvicorn
-    uvicorn.run("app.main:app", host="127.0.0.1", port=8000, reload=True)
+
+@app.get("/health")
+def health_alias():
+    return RedirectResponse(url=f"{settings.api_v1_str}/health")

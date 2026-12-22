@@ -3,180 +3,191 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AEGIS | System Overview</title>
-    <!-- Radar Icon -->
+    <meta name="description" content="AEGIS range-Doppler digital twin classification system">
+    <title>AEGIS | Range-Doppler Digital Twin</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📡</text></svg>">
-    
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Mermaid JS for Diagrams -->
-    <script type="module">
-        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
-        mermaid.initialize({ 
-            startOnLoad: true, 
-            theme: 'dark',
-            themeVariables: {
-                darkMode: true,
-                background: '#1e293b',
-                primaryColor: '#A163F7',
-                edgeLabelBackground: '#0f172a',
-                tertiaryColor: '#1e293b'
-            } 
-        });
-    </script>
-
     <link rel="stylesheet" href="/static/css/style.css">
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-    
-    <style>
-        /* Custom scrollbar for the modal */
-        .blueprint-scroll::-webkit-scrollbar { width: 8px; }
-        .blueprint-scroll::-webkit-scrollbar-track { background: #0f172a; }
-        .blueprint-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
-        
-        /* Mermaid styling override */
-        .mermaid { display: flex; justify-content: center; }
-    </style>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
-<body class="bg-[#0b0f19] text-slate-50 font-mono h-screen overflow-hidden flex flex-col relative">
-
-    <!-- CRT Effects -->
-    <div class="crt-overlay"></div>
-    <div class="scanline"></div>
-
-    <!-- Background Grid -->
-    <div class="absolute inset-0 radar-grid opacity-20 z-0"></div>
-
-    <!-- Main Content -->
-    <div class="z-10 h-full overflow-y-auto scroll-smooth">
-        <div class="container mx-auto px-6 py-20 min-h-screen flex flex-col justify-center">
-            
-            <!-- Hero Section -->
-            <div class="max-w-4xl">
-                <div class="flex items-center gap-4 mb-6 animate-slide-in">
-                    <span class="text-[#45E3FF] text-sm tracking-[0.3em] uppercase border border-[#45E3FF] px-3 py-1 rounded-full bg-[#45E3FF]/10">
-                        Defense Systems v2.0
-                    </span>
-                </div>
-
-                <h1 class="text-7xl font-bold mb-6 leading-tight animate-fade-in animate-delay-100">
-                    <span class="text-white">PROJECT</span> <span class="text-[#A163F7] drop-shadow-[0_0_15px_rgba(161,99,247,0.6)]">AEGIS</span>
-                </h1>
-                
-                <p class="text-xl text-slate-400 mb-10 max-w-2xl leading-relaxed animate-fade-in animate-delay-200">
-                    A next-generation <strong class="text-white">Micro-Doppler Radar Classification System</strong>. 
-                    Utilizing <span class="text-[#6F88FC]">ResNet50 AI</span> and <span class="text-[#6F88FC]">FMCW Signal Processing</span> 
-                    to detect, classify, and track dynamic aerial threats in real-time.
-                </p>
-
-                <div class="flex gap-6 animate-fade-in animate-delay-300">
-                    <a href="/login" class="group relative px-8 py-4 bg-[#A163F7] text-white font-bold text-lg rounded overflow-hidden transition-all hover:scale-105 hover:shadow-[0_0_20px_rgba(161,99,247,0.4)]">
-                        <span class="relative z-10">INITIALIZE SYSTEM</span>
-                        <div class="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></div>
-                    </a>
-                    
-                    <!-- NOW OPENS MODAL -->
-                    <button onclick="toggleBlueprint(true)" class="px-8 py-4 border border-slate-600 text-slate-300 font-bold text-lg rounded hover:border-[#45E3FF] hover:text-[#45E3FF] transition-colors">
-                        SYSTEM ARCHITECTURE
-                    </button>
-                </div>
+<body class="min-h-screen bg-[#05080f] font-mono text-slate-100">
+    <div class="relative z-10">
+        <header class="mx-auto flex w-full max-w-7xl items-center justify-between px-5 py-5 lg:px-8">
+            <div class="flex items-center gap-3">
+                <span class="text-xs font-bold tracking-[0.22em] text-[#a163f7]">AEGIS <span class="text-slate-600">RD-2</span></span>
             </div>
+            <nav class="flex items-center gap-4 text-[10px] tracking-wider text-slate-500">
+                <a href="/docs" class="hidden hover:text-slate-200 sm:inline">API DOCS</a>
+                <a href="/login" class="rounded border border-[#45e3ff]/50 px-3 py-1.5 text-[#45e3ff] transition-colors hover:bg-[#45e3ff]/10">OPERATOR LOGIN</a>
+            </nav>
+        </header>
 
-            <!-- Feature Grid -->
-            <div class="grid grid-cols-3 gap-6 mt-32 animate-fade-in animate-delay-300 pb-20">
-                <div class="p-6 border border-slate-800 bg-[#1e293b]/50 rounded hover:border-[#6F88FC] transition-colors group">
-                    <div class="text-[#6F88FC] text-2xl mb-3 group-hover:scale-110 transition-transform origin-left">📡</div>
-                    <h3 class="text-white font-bold mb-2">Digital Twin Simulation</h3>
-                    <p class="text-sm text-slate-400">Virtual sensor driver streams raw I/Q data to mimic live hardware latency (<100ms).</p>
+        <main class="mx-auto w-full max-w-7xl px-5 pb-20 lg:px-8">
+            <section class="grid items-center gap-10 py-14 lg:grid-cols-[1.15fr_0.85fr] lg:py-20">
+                <div>
+                    <div class="inline-flex items-center gap-2 rounded-full border border-[#45e3ff]/30 bg-[#45e3ff]/5 px-3 py-1 text-[10px] tracking-[0.16em] text-[#45e3ff]">
+                        FINAL-YEAR ENGINEERING PROJECT · CSE
+                    </div>
+                    <h1 class="mt-6 text-5xl font-bold leading-[1.05] tracking-tight text-white sm:text-6xl">
+                        Range–Doppler<br>
+                        <span class="text-[#a163f7]">digital twin</span><br>
+                        <span class="text-slate-400">classification.</span>
+                    </h1>
+                    <p class="mt-6 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">
+                        AEGIS replays real range–Doppler radar recordings from three public
+                        corpora, classifies car, truck, cyclist, human, drone, and bird signatures
+                        with a compact sequence-aware CNN, and exposes calibrated confidence,
+                        uncertainty abstention, physical telemetry, and an audit-ready report
+                        pipeline.
+                    </p>
+                    <div class="mt-8 flex flex-wrap gap-3">
+                        <a href="/login" class="rounded bg-[#a163f7] px-6 py-3 text-xs font-bold tracking-[0.14em] text-white transition-colors hover:bg-[#8b4ee0]">
+                            OPEN CONSOLE
+                        </a>
+                        <button type="button" onclick="toggleBlueprint(true)" class="rounded border border-slate-600 px-6 py-3 text-xs font-bold tracking-[0.14em] text-slate-300 transition-colors hover:border-[#45e3ff] hover:text-[#45e3ff]">
+                            SYSTEM ARCHITECTURE
+                        </button>
+                    </div>
+                    <p class="mt-5 text-[10px] leading-relaxed text-slate-600">
+                        Research prototype. Not an operational defense or safety-of-life system.
+                    </p>
                 </div>
-                <div class="p-6 border border-slate-800 bg-[#1e293b]/50 rounded hover:border-[#A163F7] transition-colors group">
-                    <div class="text-[#A163F7] text-2xl mb-3 group-hover:scale-110 transition-transform origin-left">🧠</div>
-                    <h3 class="text-white font-bold mb-2">ResNet50 Neural Net</h3>
-                    <p class="text-sm text-slate-400">Transfer learning architecture optimized for Micro-Doppler spectrogram texture analysis.</p>
+
+                <div class="rounded-xl border border-slate-800 bg-[#0b1220]/75 p-5 shadow-[0_30px_80px_-40px_rgba(0,0,0,1)]">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                        <span class="text-[10px] tracking-[0.16em] text-slate-500">HELD-OUT EVALUATION</span>
+                        <span class="rounded border border-emerald-400/30 bg-emerald-400/10 px-2 py-0.5 text-[9px] text-emerald-300">RECORDING-LEVEL SPLIT</span>
+                    </div>
+                    <div class="mt-4 grid grid-cols-2 gap-3">
+                        <div class="metric-tile"><div class="metric-label">ACCURACY</div><div class="metric-value text-3xl text-[#45e3ff]">94.9%</div></div>
+                        <div class="metric-tile"><div class="metric-label">MACRO F1</div><div class="metric-value text-3xl text-[#a163f7]">0.913</div></div>
+                        <div class="metric-tile"><div class="metric-label">ACCEPTED ACC.</div><div class="metric-value text-xl text-emerald-400">96.8%</div></div>
+                        <div class="metric-tile"><div class="metric-label">COVERAGE</div><div class="metric-value text-xl text-slate-300">94.5%</div></div>
+                    </div>
+                    <div class="mt-4 space-y-2 text-[10px] text-slate-500">
+                        <div class="flex justify-between border-b border-slate-800 pb-2"><span>CORPUS</span><span class="text-slate-300">19,854 frames · 110 recordings</span></div>
+                        <div class="flex justify-between border-b border-slate-800 pb-2"><span>INPUT</span><span class="text-slate-300">3 × 11 × 61 · 6 channels</span></div>
+                        <div class="flex justify-between border-b border-slate-800 pb-2"><span>MODEL</span><span class="text-slate-300">289K-param CNN · ONNX</span></div>
+                        <div class="flex justify-between"><span>RUNTIME</span><span class="text-emerald-400">CUDA / CPU fallback</span></div>
+                    </div>
                 </div>
-                <div class="p-6 border border-slate-800 bg-[#1e293b]/50 rounded hover:border-[#FF7582] transition-colors group">
-                    <div class="text-[#FF7582] text-2xl mb-3 group-hover:scale-110 transition-transform origin-left">🛡️</div>
-                    <h3 class="text-white font-bold mb-2">Active Defense</h3>
-                    <p class="text-sm text-slate-400">Automated threat logging, PDF reporting, and Human-in-the-Loop verification pipeline.</p>
+            </section>
+
+            <section class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+                <article class="rounded-lg border border-slate-800 bg-[#0b1220]/60 p-5">
+                    <h2 class="text-sm font-bold text-white">Digital-twin playback</h2>
+                    <p class="mt-2 text-xs leading-relaxed text-slate-400">Per-operator sessions replay real range–Doppler recordings with causal 3-frame windows and a 400 ms nominal cadence.</p>
+                </article>
+                <article class="rounded-lg border border-slate-800 bg-[#0b1220]/60 p-5">
+                    <h2 class="text-sm font-bold text-white">Sequence-aware classifier</h2>
+                    <p class="mt-2 text-xs leading-relaxed text-slate-400">A compact CNN consumes both per-frame normalized texture and absolute dBm context across three consecutive frames.</p>
+                </article>
+                <article class="rounded-lg border border-slate-800 bg-[#0b1220]/60 p-5">
+                    <h2 class="text-sm font-bold text-white">Calibrated abstention</h2>
+                    <p class="mt-2 text-xs leading-relaxed text-slate-400">Temperature scaling and a validation-derived confidence threshold expose “uncertain” instead of forcing a six-class answer.</p>
+                </article>
+                <article class="rounded-lg border border-slate-800 bg-[#0b1220]/60 p-5">
+                    <h2 class="text-sm font-bold text-white">Operator workflow</h2>
+                    <p class="mt-2 text-xs leading-relaxed text-slate-400">JWT access, per-session state, audit history, human verification, and authenticated PDF reports with heatmaps.</p>
+                </article>
+            </section>
+
+            <section class="mt-14 rounded-xl border border-slate-800 bg-[#0b1220]/55 p-6">
+                <div class="flex flex-wrap items-end justify-between gap-3">
+                    <div>
+                        <h2 class="text-sm font-bold tracking-[0.16em] text-slate-200">SIGNAL PATH</h2>
+                        <p class="mt-1 text-[10px] text-slate-500">From recorded CSV frames to an operator decision.</p>
+                    </div>
+                    <span class="text-[9px] text-slate-600">RAD-DAR + VIDETEC-2</span>
                 </div>
+                <div class="mt-6 grid gap-2 text-center text-[10px] md:grid-cols-7">
+                    <div class="flow-box">CSV FRAMES<br><span>11 × 61 dBm</span></div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-box">PLAYBACK<br><span>per-session</span></div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-box">3-FRAME WINDOW<br><span>6 channels</span></div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-box">ONNX CNN<br><span>calibrated</span></div>
+                </div>
+                <div class="mt-2 grid gap-2 text-center text-[10px] md:grid-cols-7">
+                    <div class="flow-box md:col-start-5">DECISION<br><span>class + confidence</span></div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-box">AUDIT / PDF<br><span>human verified</span></div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="border-t border-slate-800/80 px-5 py-4 text-[9px] text-slate-600 lg:px-8">
+            <div class="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-2">
+                <span>AEGIS · range–Doppler digital twin · final-year CSE project</span>
+                <span>FastAPI · PyTorch training · ONNX Runtime · Plotly · SQLite</span>
             </div>
-        </div>
+        </footer>
     </div>
 
     <!-- ARCHITECTURE MODAL -->
-    <div id="blueprint-modal" class="fixed inset-0 bg-black/90 backdrop-blur hidden items-center justify-center z-50">
-        <div class="glass-panel w-[90vw] h-[90vh] rounded-xl flex flex-col shadow-2xl border border-slate-700">
-            <!-- Header -->
-            <div class="p-6 border-b border-slate-700 flex justify-between bg-[#05080f]/80 rounded-t-xl">
+    <div id="blueprint-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90 p-3" role="dialog" aria-modal="true" aria-labelledby="blueprint-title" aria-hidden="true">
+        <div class="modal-card flex max-h-[92vh] w-full max-w-5xl flex-col">
+            <div class="flex items-center justify-between border-b border-slate-700 px-5 py-4">
                 <div>
-                    <h2 class="text-[#45E3FF] font-bold tracking-widest text-2xl">SYSTEM BLUEPRINTS</h2>
-                    <p class="text-xs text-slate-500 font-mono">ARCHITECTURE DIAGRAM & TECH STACK</p>
+                    <h2 id="blueprint-title" class="text-sm font-bold tracking-[0.18em] text-[#45e3ff]">SYSTEM BLUEPRINTS</h2>
+                    <p class="mt-1 text-[10px] text-slate-500">Runtime architecture and technology stack</p>
                 </div>
-                <button onclick="toggleBlueprint(false)" class="text-slate-400 hover:text-white text-3xl">&times;</button>
+                <button type="button" onclick="toggleBlueprint(false)" class="px-2 text-2xl font-bold text-slate-400 hover:text-white" aria-label="Close architecture">&times;</button>
             </div>
-            
-            <!-- Content -->
-            <div class="flex-1 overflow-y-auto p-8 blueprint-scroll bg-[#0b0f19]/90">
-                
-                <!-- Mermaid Diagram -->
-                <div class="mb-10">
-                    <h3 class="text-white font-bold mb-4 border-l-4 border-[#A163F7] pl-3">DATA FLOW ARCHITECTURE</h3>
-                    <div class="bg-[#1e293b]/50 p-4 rounded border border-slate-800 flex justify-center">
-                        <img src="/static/images/flowchart.png" alt="System Architecture" class="rounded shadow-lg w-full max-w-4xl hover:scale-[1.02] transition-transform duration-300">
-                    </div>
+            <div class="flex-1 overflow-y-auto p-5">
+                <h3 class="text-[10px] font-bold tracking-[0.16em] text-slate-300">DATA FLOW</h3>
+                <div class="mt-3 grid gap-2 text-[10px] md:grid-cols-5">
+                    <div class="blueprint-box"><b>1 · INGEST</b><span>RAD-DAR CSV recordings, uploaded CSVs, validation and dBm checks.</span></div>
+                    <div class="blueprint-box"><b>2 · PLAYBACK</b><span>Per-operator session store, LRU recording cache, causal windows.</span></div>
+                    <div class="blueprint-box"><b>3 · PREPROCESS</b><span>Per-frame min–max + absolute dBm channels, 3-frame stack.</span></div>
+                    <div class="blueprint-box"><b>4 · INFERENCE</b><span>ONNX RadarCNN, temperature scaling, uncertainty abstention.</span></div>
+                    <div class="blueprint-box"><b>5 · ACT</b><span>Telemetry, audit history, feedback loop, authenticated PDF.</span></div>
                 </div>
 
-                <!-- Tech Stack Grid -->
-                <h3 class="text-white font-bold mb-4 border-l-4 border-[#6F88FC] pl-3">TECHNOLOGY STACK</h3>
-                <div class="grid grid-cols-4 gap-4">
-                    <div class="p-4 bg-[#1e293b] rounded border border-slate-700">
-                        <div class="text-xs text-slate-400">BACKEND FRAMEWORK</div>
-                        <div class="text-[#A163F7] font-bold text-lg">FastAPI</div>
-                        <div class="text-[10px] text-slate-500">Python 3.10 • AsyncIO</div>
-                    </div>
-                    <div class="p-4 bg-[#1e293b] rounded border border-slate-700">
-                        <div class="text-xs text-slate-400">AI ENGINE</div>
-                        <div class="text-[#A163F7] font-bold text-lg">TensorFlow</div>
-                        <div class="text-[10px] text-slate-500">ResNet50V2 • Keras</div>
-                    </div>
-                    <div class="p-4 bg-[#1e293b] rounded border border-slate-700">
-                        <div class="text-xs text-slate-400">FRONTEND</div>
-                        <div class="text-[#6F88FC] font-bold text-lg">Plotly.js</div>
-                        <div class="text-[10px] text-slate-500">TailwindCSS • HTML5</div>
-                    </div>
-                    <div class="p-4 bg-[#1e293b] rounded border border-slate-700">
-                        <div class="text-xs text-slate-400">DATABASE</div>
-                        <div class="text-[#FF7582] font-bold text-lg">SQLite</div>
-                        <div class="text-[10px] text-slate-500">SQLAlchemy ORM</div>
-                    </div>
+                <h3 class="mt-7 text-[10px] font-bold tracking-[0.16em] text-slate-300">TECHNOLOGY STACK</h3>
+                <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                    <div class="rounded border border-slate-700 bg-slate-900/50 p-4"><div class="text-[9px] text-slate-500">BACKEND</div><div class="mt-1 text-sm font-bold text-[#a163f7]">FastAPI</div><div class="mt-1 text-[9px] text-slate-500">Python 3.12 · JWT · SQLAlchemy</div></div>
+                    <div class="rounded border border-slate-700 bg-slate-900/50 p-4"><div class="text-[9px] text-slate-500">TRAINING</div><div class="mt-1 text-sm font-bold text-[#a163f7]">PyTorch</div><div class="mt-1 text-[9px] text-slate-500">CUDA · AMP · session-group split</div></div>
+                    <div class="rounded border border-slate-700 bg-slate-900/50 p-4"><div class="text-[9px] text-slate-500">INFERENCE</div><div class="mt-1 text-sm font-bold text-[#45e3ff]">ONNX Runtime</div><div class="mt-1 text-[9px] text-slate-500">CUDA / CPU fallback</div></div>
+                    <div class="rounded border border-slate-700 bg-slate-900/50 p-4"><div class="text-[9px] text-slate-500">INTERFACE</div><div class="mt-1 text-sm font-bold text-[#6f88fc]">Plotly + Tailwind</div><div class="mt-1 text-[9px] text-slate-500">Range–Doppler map · telemetry</div></div>
                 </div>
 
+                <div class="mt-6 rounded border border-amber-400/20 bg-amber-400/5 p-4 text-[10px] leading-relaxed text-slate-400">
+                    <b class="text-amber-300">SCOPE NOTE.</b> The public RAD-DAR corpus is a range–Doppler database, not a raw I/Q stream. AEGIS therefore claims range–Doppler signature classification and digital-twin playback, not live RF acquisition or operational tracking. The cyclist class comes from a small VIDETEC-2 adaptation corpus; more classes and field data remain future work.
+                </div>
             </div>
         </div>
     </div>
 
-    <!-- Script for Modal -->
+    <style>
+        .flow-box {
+            border: 1px solid rgba(51, 65, 85, 0.9);
+            border-radius: 0.375rem;
+            background: rgba(2, 6, 23, 0.5);
+            padding: 0.75rem 0.5rem;
+            color: #cbd5e1;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+        }
+        .flow-box span { display: block; margin-top: 0.25rem; color: #64748b; font-weight: 400; letter-spacing: 0.02em; }
+        .flow-arrow { display: none; color: #334155; align-self: center; }
+        @media (min-width: 768px) { .flow-arrow { display: block; } }
+        .blueprint-box { border: 1px solid rgba(51, 65, 85, 0.9); border-radius: 0.375rem; background: rgba(2, 6, 23, 0.45); padding: 0.75rem; color: #94a3b8; line-height: 1.5; }
+        .blueprint-box b { display: block; margin-bottom: 0.35rem; color: #e2e8f0; font-size: 9px; letter-spacing: 0.1em; }
+    </style>
+
     <script>
         function toggleBlueprint(show) {
             const modal = document.getElementById('blueprint-modal');
-            const panel = modal.firstElementChild;
-            
-            if (show) {
-                modal.classList.remove('hidden');
-                modal.classList.add('flex');
-                // Simple animation
-                panel.style.transform = 'scale(0.95)';
-                panel.style.opacity = '0';
-                setTimeout(() => {
-                    panel.style.transition = 'all 0.3s ease';
-                    panel.style.transform = 'scale(1)';
-                    panel.style.opacity = '1';
-                }, 10);
-            } else {
-                modal.classList.add('hidden');
-                modal.classList.remove('flex');
-            }
+            if (!modal) return;
+            modal.classList.toggle('hidden', !show);
+            modal.classList.toggle('flex', show);
+            modal.setAttribute('aria-hidden', show ? 'false' : 'true');
         }
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') toggleBlueprint(false);
+        });
     </script>
-
 </body>
 </html>

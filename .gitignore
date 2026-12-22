@@ -6,13 +6,22 @@ data_lake/
 __pycache__/
 *.py[cod]
 
-# Ignore local SQLite databases
+# Ignore local SQLite databases and generated runtime state
 *.db
 *.sqlite3
 test.db
+runtime/
+artifacts/
 
 # Ignore environment variables
 .env
+.env.*
+!.env.example
+
+# Test/tooling caches
+.pytest_cache/
+.coverage
+htmlcov/
 
 # Ignore OS files
 .DS_Store

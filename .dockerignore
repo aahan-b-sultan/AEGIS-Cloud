@@ -1,0 +1,42 @@
+# Build context hygiene. Runtime image only needs the app, ONNX artifacts,
+# templates, static assets, and the compressed dataset.
+.git
+.gitignore
+.gitattributes
+.github
+.venv
+venv
+__pycache__
+*.py[cod]
+.pytest_cache
+
+# Local state and generated artifacts
+runtime/
+artifacts/
+data_lake/
+aegis.db
+*.db
+*.sqlite3
+.env
+.env.*
+!.env.example
+
+# Offline training and development-only files
+ml/
+tests/
+requirements-train.txt
+requirements-dev.txt
+dataset_expansion_guide.md
+README.md
+
+# Keep only the deployable ONNX model, not training checkpoints or the legacy H5
+ai_models/*.pt
+ai_models/*.h5
+ai_models/*.pth
+ai_models/*.ckpt
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+.vscode
+.idea
